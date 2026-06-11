@@ -1,0 +1,29 @@
+name: trevari-seat-watch
+
+on:
+  schedule:
+    - cron: "0 * * * *"   # 매시 정각마다 새 실행이 이어받음
+  workflow_dispatch: {}    # 버튼으로 수동 실행 가능
+
+concurrency:
+  group: trevari-seat-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 59
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Watch for open seats
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.CHAT_ID }}
+          CLUB_ID: 9ea12906-ccba-44c9-8ed5-7b67d5097554
+          LOOP: "1"
+          RUN_MINUTES: "57"      # 57분간 자체 반복 후 종료 -> 다음 시각 실행이 이어받음
+          INTERVAL_SECONDS: "60" # 60초마다 한 번 확인 (사실상 1분 주기 감시)
+        run: python monitor.py
